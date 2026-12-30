@@ -1,0 +1,78 @@
+/* elwynhofmann.com — one typeface, two sizes, a lot of white. */
+@import '@fontsource-variable/inter';
+
+:root {
+  --ink: #111;
+  --muted: #8a8a8a;
+  --rule: #e6e6e6;
+  --paper: #fff;
+  --gutter: clamp(1.25rem, 3.5vw, 3rem);
+  --text: 0.9375rem;      /* 15px body */
+  --large: clamp(1.5rem, 2.6vw, 2.25rem);
+  --font: 'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text);
+  line-height: 1.55;
+  font-feature-settings: 'ss01', 'cv11';
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--muted); }
+a:focus-visible, button:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+img { display: block; max-width: 100%; height: auto; }
+
+.skip {
+  position: absolute; left: -999px; top: 0;
+  background: var(--ink); color: var(--paper); padding: .5rem 1rem;
+}
+.skip:focus { left: var(--gutter); z-index: 100; }
+
+/* ---------- header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 1.5rem var(--gutter);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+.site-header.overlay {
+  position: fixed; inset: 0 0 auto 0;
+  background: transparent; backdrop-filter: none;
+}
+.site-name { font-weight: 500; }
+.site-nav { display: flex; gap: clamp(1rem, 2.5vw, 2rem); }
+.site-nav a[aria-current='page'] { color: var(--muted); }
+
+/* ---------- footer ---------- */
+.site-footer {
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: 4rem var(--gutter) 2rem;
+  color: var(--muted);
+}
+
+/* ---------- shared ---------- */
+.page { padding: clamp(3rem, 10vh, 7rem) var(--gutter) 0; }
+.muted { color: var(--muted); }
+.large { font-size: var(--large); line-height: 1.2; letter-spacing: -0.02em; font-weight: 400; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}

@@ -1,0 +1,117 @@
+---
+// Homepage: a quiet, full-screen slideshow of featured projects.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+
+const projects = (await getCollection('projects', (p) => !p.data.draft && p.data.featured))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<Base overlayHeader hideFooter>
+  <section class="slideshow" aria-roledescription="carousel" aria-label="Selected work">
+    {projects.map((p, i) => (
+      <figure class:list={['slide', { 'is-active': i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'}>
+        <Image
+          src={p.data.cover}
+          alt={p.data.coverAlt}
+          widths={[960, 1600, 2400]}
+          sizes="100vw"
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : undefined}
+        />
+        <figcaption>
+          <a href={`/work/${p.id}`} tabindex={i === 0 ? undefined : -1}>
+            {p.data.title}<span class="muted">, {p.data.year}</span>
+          </a>
+        </figcaption>
+      </figure>
+    ))}
+    <div class="counter muted" aria-hidden="true">
+      <span data-current>01</span> / {String(projects.length).padStart(2, '0')}
+    </div>
+    <button class="advance" type="button" aria-label="Next image"></button>
+  </section>
+</Base>
+
+<style>
+  .slideshow {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: #f4f4f2;
+  }
+  .slide {
+    position: absolute; inset: 0; margin: 0;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+  }
+  .slide.is-active { opacity: 1; z-index: 1; }
+  .slide :global(img) {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  figcaption, .counter {
+    position: absolute; bottom: 1.5rem; z-index: 3;
+  }
+  figcaption { left: var(--gutter); }
+  .counter { right: var(--gutter); font-variant-numeric: tabular-nums; z-index: 3; }
+  figcaption a, .counter {
+    color: #fff;
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+  }
+  figcaption .muted { color: rgba(255, 255, 255, 0.75); }
+  .advance {
+    position: absolute; inset: 0; z-index: 2;
+    background: none; border: 0; padding: 0;
+    cursor: e-resize;
+  }
+  /* Header text sits on photography here, so make it white. */
+  :global(.site-header.overlay a) {
+    color: #fff;
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+  }
+</style>
+
+<script>
+  // Crossfade every 6 seconds; click or press → to advance, ← to go back.
+  const root = document.querySelector('.slideshow');
+  if (root) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.slide'));
+    const counter = root.querySelector('[data-current]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let timer: number | undefined;
+
+    const show = (next: number) => {
+      const prev = slides[index];
+      index = (next + slides.length) % slides.length;
+      const cur = slides[index];
+      prev.classList.remove('is-active');
+      prev.setAttribute('aria-hidden', 'true');
+      prev.querySelector('a')?.setAttribute('tabindex', '-1');
+      cur.classList.add('is-active');
+      cur.removeAttribute('aria-hidden');
+      cur.querySelector('a')?.removeAttribute('tabindex');
+      // Load the next image early so the fade never shows a blank frame.
+      const upcoming = slides[(index + 1) % slides.length].querySelector('img');
+      if (upcoming) upcoming.loading = 'eager';
+      if (counter) counter.textContent = String(index + 1).padStart(2, '0');
+    };
+
+    const start = () => {
+      if (reduceMotion || slides.length < 2) return;
+      stop();
+      timer = window.setInterval(() => show(index + 1), 6000);
+    };
+    const stop = () => window.clearInterval(timer);
+
+    root.querySelector('.advance')?.addEventListener('click', () => { show(index + 1); start(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { show(index + 1); start(); }
+      if (e.key === 'ArrowLeft') { show(index - 1); start(); }
+    });
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    start();
+  }
+</script>

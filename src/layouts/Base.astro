@@ -1,0 +1,62 @@
+---
+// The frame every page sits in: <head>, header, footer.
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  overlayHeader?: boolean; // homepage: header floats over the slideshow
+  hideFooter?: boolean;
+  image?: string; // social share image URL
+}
+
+const {
+  title,
+  description = 'Architecture by Elwyn Hofmann.',
+  overlayHeader = false,
+  hideFooter = false,
+  image,
+} = Astro.props;
+
+const fullTitle = title ? `${title} — Elwyn Hofmann` : 'Elwyn Hofmann';
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(path, Astro.site)} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class:list={['site-header', { overlay: overlayHeader }]}>
+      <a class="site-name" href="/">Elwyn Hofmann</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/work" aria-current={isActive('/work') ? 'page' : undefined}>Work</a>
+        <a href="https://elwynh.com" rel="noopener">Art</a>
+        <a href="/contact" aria-current={isActive('/contact') ? 'page' : undefined}>Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    {!hideFooter && (
+      <footer class="site-footer">
+        <span>© {year} Elwyn Hofmann</span>
+        <a href="mailto:elwynhofmann@gmail.com">elwynhofmann@gmail.com</a>
+      </footer>
+    )}
+  </body>
+</html>

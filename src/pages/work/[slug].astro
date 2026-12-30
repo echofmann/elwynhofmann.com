@@ -1,0 +1,118 @@
+---
+// One page per project, generated from src/content/projects/*.md
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', (p) => !p.data.draft))
+    .sort((a, b) => a.data.order - b.data.order);
+  return projects.map((p, i) => ({
+    params: { slug: p.id },
+    props: { project: p, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const share = await getImage({ src: data.cover, width: 1200, format: 'jpg' });
+
+// Group consecutive "half" images into pairs so they sit side by side.
+type Item = (typeof data.gallery)[number];
+const rows: Item[][] = [];
+for (const item of data.gallery) {
+  const last = rows[rows.length - 1];
+  if (item.size === 'half' && last && last.length === 1 && last[0].size === 'half') last.push(item);
+  else rows.push([item]);
+}
+const facts = [
+  ['Year', String(data.year)],
+  ['Location', data.location],
+  ['Program', data.program],
+  ['Course', data.course],
+  ['With', data.collaborators],
+].filter(([, v]) => v);
+---
+<Base title={data.title} description={`${data.title}, ${data.location}. ${data.program}.`} image={share.src}>
+  <article>
+    <figure class="hero">
+      <Image src={data.cover} alt={data.coverAlt} widths={[960, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+    </figure>
+
+    <header class="intro">
+      <div>
+        <h1 class="large">{data.title}</h1>
+        {data.subtitle && <p class="large muted subtitle">{data.subtitle}</p>}
+      </div>
+      <dl class="facts">
+        {facts.map(([k, v]) => (<div><dt class="muted">{k}</dt><dd>{v}</dd></div>))}
+      </dl>
+      <div class="statement"><Content /></div>
+    </header>
+
+    <div class="gallery">
+      {rows.map((row) => (
+        <div class:list={['row', row[0].size, { pair: row.length === 2 }]}>
+          {row.map((item) => (
+            <figure>
+              <Image
+                src={item.src}
+                alt={item.alt}
+                widths={item.size === 'half' ? [800, 1400] : [960, 1600, 2400]}
+                sizes={item.size === 'half' ? '(min-width: 900px) 45vw, 100vw' : '100vw'}
+              />
+              {item.caption && <figcaption class="muted">{item.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      ))}
+    </div>
+
+    <nav class="next" aria-label="Next project">
+      <span class="muted">Next</span>
+      <a class="large" href={`/work/${next.id}`}>{next.data.title}</a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .hero { margin: 0; }
+  .hero :global(img) { width: 100%; max-height: 92vh; object-fit: cover; }
+
+  .intro {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(3rem, 8vh, 6rem) var(--gutter);
+  }
+  .subtitle { margin-top: .25rem; }
+  .facts { margin: 0; display: grid; gap: .35rem; align-content: start; }
+  .facts div { display: grid; grid-template-columns: 6rem 1fr; }
+  .facts dd { margin: 0; }
+  .statement { max-width: 38rem; }
+  .statement :global(p) { margin: 0 0 1em; }
+
+  @media (min-width: 900px) {
+    .intro { grid-template-columns: 5fr 4fr; column-gap: var(--gutter); }
+    .statement { grid-column: 2; }
+  }
+
+  .gallery { display: grid; gap: clamp(3rem, 9vh, 7rem); }
+  .row figure { margin: 0; }
+  .row :global(img) { width: 100%; }
+  .row.wide { padding: 0 var(--gutter); }
+  .row.wide figure { max-width: 1400px; margin: 0 auto; }
+  .row.wide :global(img) { max-height: 90vh; object-fit: contain; }
+  .row.half { padding: 0 var(--gutter); display: grid; gap: var(--gutter); }
+  .row.half:not(.pair) figure { max-width: 900px; margin: 0 auto; }
+  @media (min-width: 900px) {
+    .row.half.pair { grid-template-columns: 1fr 1fr; align-items: center; }
+  }
+  figcaption { padding: .75rem 0 0; }
+  .row.full figcaption { padding-left: var(--gutter); }
+
+  .next {
+    display: grid; gap: .25rem;
+    padding: clamp(5rem, 14vh, 10rem) var(--gutter) 0;
+  }
+</style>

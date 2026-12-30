@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Contact" description="Contact Elwyn Hofmann.">
+  <section class="page contact">
+    <h1 class="sr-only">Contact</h1>
+    <p class="large"><a href="mailto:elwynhofmann@gmail.com">elwynhofmann@gmail.com</a></p>
+    <p class="large"><a href="https://www.linkedin.com/in/elwynhofmann/" rel="noopener">LinkedIn</a></p>
+    <p class="muted">Orlando, Florida</p>
+  </section>
+</Base>
+
+<style>
+  .contact { min-height: 65vh; display: grid; align-content: start; gap: .5rem; }
+  .contact .muted { margin-top: 2rem; }
+</style>

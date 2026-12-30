@@ -1,0 +1,76 @@
+---
+// Work: a plain index of projects. On larger screens, hovering a row
+// shows that project's image on the right.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+
+const projects = (await getCollection('projects', (p) => !p.data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Work" description="Selected architecture projects by Elwyn Hofmann.">
+  <section class="page work">
+    <h1 class="sr-only">Work</h1>
+    <ol class="index">
+      {projects.map((p, i) => (
+        <li>
+          <a href={`/work/${p.id}`} data-preview={i}>
+            <span class="title">{p.data.title}</span>
+            <span class="muted loc">{p.data.location}</span>
+            <span class="muted type">{p.data.program}</span>
+            <span class="muted year">{p.data.year}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class="previews" aria-hidden="true">
+      {projects.map((p, i) => (
+        <Image src={p.data.cover} alt="" widths={[800, 1200]} sizes="40vw" data-index={i} />
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    min-height: 70vh;
+  }
+  .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .index li { border-bottom: 1px solid var(--rule); }
+  .index a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .25rem 1.5rem;
+    padding: .9rem 0;
+  }
+  .index .loc, .index .type { display: none; }
+  .index .year { text-align: right; font-variant-numeric: tabular-nums; }
+  .index a:hover .title { color: var(--muted); }
+  .previews { display: none; }
+
+  @media (min-width: 900px) {
+    .work { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .index a { grid-template-columns: 2.2fr 1.6fr 1.8fr 3.5rem; }
+    .index .loc, .index .type { display: block; }
+    .previews { display: block; position: sticky; top: 6rem; align-self: start; aspect-ratio: 4 / 3; }
+    .previews :global(img) {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0; transition: opacity .45s ease;
+    }
+    .previews :global(img.on) { opacity: 1; }
+  }
+</style>
+
+<script>
+  const imgs = document.querySelectorAll<HTMLImageElement>('.previews img');
+  document.querySelectorAll<HTMLAnchorElement>('[data-preview]').forEach((a) => {
+    const on = () => imgs.forEach((img) => img.classList.toggle('on', img.dataset.index === a.dataset.preview));
+    a.addEventListener('mouseenter', on);
+    a.addEventListener('focus', on);
+  });
+  imgs[0]?.classList.add('on');
+</script>
