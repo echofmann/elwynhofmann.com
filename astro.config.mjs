@@ -14,7 +14,7 @@ export default defineConfig({
   redirects: {
     '/spa-myvatn': '/work/spa-myvatn',
     '/autopia-an-interstate-highway-museum': '/work/autopia',
-    '/copy-of-autopia-an-interstate-highway-museum': '/work',
+    '/copy-of-autopia-an-interstate-highway-museum': '/work/234-west-13th-street',
     '/oil-and-gas-nature-school': '/work',
     '/acadiana-nature-retreat': '/work',
     '/personal-work': '/work',
