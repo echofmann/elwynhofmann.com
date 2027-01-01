@@ -5,7 +5,7 @@ year: 2026
 location: Punta Gorda, Florida
 program: Resilience hub and civic arts center
 course: Advanced Graduate Design II and Advanced Integrated Building Technology — UF CityLab-Orlando, Gulf South Studio (NASEM)
-collaborators: Sinclair
+collaborators: Matthew Sinclair (Landscape Architecture)
 order: 2
 featured: true
 cover: ../../assets/projects/spine-and-nexus/00-cover.jpg

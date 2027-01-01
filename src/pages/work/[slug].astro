@@ -99,7 +99,9 @@ const facts = [
 
   .gallery { display: grid; gap: clamp(3rem, 9vh, 7rem); }
   .row figure { margin: 0; }
-  .row :global(img) { width: 100%; }
+  .row.full :global(img) { width: 100%; }
+  /* Drawings and smaller images never stretch past their real size. */
+  .row.wide :global(img), .row.half :global(img) { width: auto; max-width: 100%; margin-inline: auto; }
   .row.wide { padding: 0 var(--gutter); }
   .row.wide figure { max-width: 1400px; margin: 0 auto; }
   .row.wide :global(img) { max-height: 90vh; object-fit: contain; }
